@@ -42,5 +42,6 @@ asciidoctorj = { id = "org.asciidoctor.jvm.convert", version.ref = "asciidoctorj
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 gradle-publish = { id = "com.gradle.plugin-publish", version.ref = "gradle-publish" }
 kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlinSamWithReceiver = { id = "org.jetbrains.kotlin.plugin.sam.with.receiver", version.ref = "kotlin" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

@@ -16,7 +16,7 @@ internal val MutableVersionCatalogContainer.dependencyResolutionServices:
   Supplier<DependencyResolutionServices>
   get() = accessField("dependencyResolutionServices")
 
-internal fun <T> MutableVersionCatalogContainer.accessField(name: String): T {
+private inline fun <reified T> MutableVersionCatalogContainer.accessField(name: String): T {
   return this.javaClass.superclass.getDeclaredField(name).apply { isAccessible = true }.get(this)
     as T
 }
