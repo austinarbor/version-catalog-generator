@@ -93,8 +93,7 @@ internal abstract class GeneratorTestBase {
     gradle =
       mock<Gradle> {
         doAnswer { invocation ->
-            val a = invocation.arguments[0] as Action<in Gradle>
-            a.execute(it)
+            invocation.getArgument<Action<in Gradle>>(0).execute(it)
             null
           }
           .`when`(it)
@@ -110,36 +109,36 @@ internal abstract class GeneratorTestBase {
       mock<VersionCatalogBuilder> {
         on { library(any<String>(), any<String>(), any<String>()) } doAnswer
           { mock ->
-            val alias = mock.arguments[0] as String
+            val alias = mock.getArgument<String>(0)
             mock<LibraryAliasBuilder> {
                 on { version(any<Action<MutableVersionConstraint>>()) } doAnswer
                   {
-                    val action = it.arguments[0] as Action<MutableVersionConstraint>
+                    val action = it.getArgument<Action<MutableVersionConstraint>>(0)
                     action.execute(DefaultMutableVersionConstraint(""))
                   }
               }
               .also { generatedLibraries[alias] = it }
           }
-        on { version(any<String>(), any<String>()) } doAnswer { it.arguments[0] as String }
+        on { version(any<String>(), any<String>()) } doAnswer { it.getArgument<String>(0) }
         on { version(any<String>(), any<Action<MutableVersionConstraint>>()) } doAnswer
           {
-            val action = it.arguments[1] as Action<MutableVersionConstraint>
+            val action = it.getArgument<Action<MutableVersionConstraint>>(1)
             action.execute(DefaultMutableVersionConstraint(""))
-            it.arguments[0] as String
+            it.getArgument<String>(0)
           }
         on { bundle(any<String>(), any<List<String>>()) } doAnswer
           {
-            val alias = it.arguments[0] as String
-            generatedBundles[alias] = it.arguments[1] as List<String>
+            val alias = it.getArgument<String>(0)
+            generatedBundles[alias] = it.getArgument<List<String>>(1)
             null
           }
         on { plugin(any<String>(), any<String>()) } doAnswer
           { mock ->
-            val alias = mock.arguments[0] as String
+            val alias = mock.getArgument<String>(0)
             mock<PluginAliasBuilder> {
                 on { version(any<Action<MutableVersionConstraint>>()) } doAnswer
                   {
-                    val action = it.arguments[0] as Action<MutableVersionConstraint>
+                    val action = it.getArgument<Action<MutableVersionConstraint>>(0)
                     action.execute(DefaultMutableVersionConstraint(""))
                   }
               }
@@ -150,12 +149,12 @@ internal abstract class GeneratorTestBase {
       mock<MutableVersionCatalogContainer> {
         on { create(any<String>(), any<Action<VersionCatalogBuilder>>()) }
           .then { mock ->
-            (mock.arguments[1] as Action<VersionCatalogBuilder>).execute(builder)
+            mock.getArgument<Action<VersionCatalogBuilder>>(1).execute(builder)
             builder
           }
         on { getByName(any<String>(), any<Action<VersionCatalogBuilder>>()) }
           .then { mock ->
-            (mock.arguments[1] as Action<VersionCatalogBuilder>).execute(builder)
+            mock.getArgument<Action<VersionCatalogBuilder>>(1).execute(builder)
             builder
           }
       }
@@ -291,7 +290,8 @@ internal abstract class GeneratorTestBase {
   protected open fun verifyBundles(bundles: TomlTable, libraryAliasesFromSource: List<String>) {
     bundles.dottedKeySet().forEach {
       assertThat(generatedBundles).containsKey(it)
-      val expectedLibraries = (bundles.getArrayOrEmpty(it).toList() as List<String>)
+      val aliases = bundles.getArrayOrEmpty(it)
+      val expectedLibraries = List(aliases.size(), aliases::getString)
       assertThat(generatedBundles[it])
         .`as`("bundle with name '${it}'")
         .containsExactlyInAnyOrderElementsOf(expectedLibraries)

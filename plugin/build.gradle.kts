@@ -1,9 +1,10 @@
 import io.gitlab.arturbosch.detekt.Detekt
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
   idea
   alias(libs.plugins.kotlin)
-  `kotlin-dsl`
+  alias(libs.plugins.kotlinSamWithReceiver)
   `java-gradle-plugin`
   `maven-publish`
   jacoco
@@ -13,9 +14,18 @@ plugins {
   alias(libs.plugins.asciidoctorj)
 }
 
-val jacocoRuntime by configurations.creating
+kotlin {
+  compilerOptions {
+    languageVersion.set(KotlinVersion.KOTLIN_2_3)
+    apiVersion.set(KotlinVersion.KOTLIN_2_3)
+  }
+}
 
-val asciidoctorExtensions by configurations.registering
+samWithReceiver { annotation("org.gradle.api.HasImplicitReceiver") }
+
+val jacocoRuntime = configurations.create("jacocoRuntime")
+
+val asciidoctorExtensions = configurations.register("asciidoctorExtensions")
 
 dependencies {
   implementation(libs.maven.model)
@@ -24,6 +34,7 @@ dependencies {
   implementation(libs.commons.text)
   detektPlugins(libs.detekt.formatting)
 
+  compileOnly(gradleKotlinDsl())
   compileOnly(libs.checker.qual)
 
   testImplementation(libs.bundles.testing)
